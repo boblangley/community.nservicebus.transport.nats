@@ -11,83 +11,73 @@ on:
       - '[0-9]+.[0-9]+.[0-9]+'
       - '[0-9]+.[0-9]+.[0-9]+-*'
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 concurrency:
   group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 env:
   DOTNET_NOLOGO: true
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 defaults:
   run:
     shell: pwsh
 jobs:
-  release:
+  build:
+    name: Build and test
     runs-on: ubuntu-latest
-    env:
-      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Validate release tag
         run: |
           if ($env:RELEASE_TAG -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$') {
             throw "Expected a bare SemVer release tag, got '$env:RELEASE_TAG'."
           }
-      - name: Start NATS with JetStream
-        run: |
-          docker run -d --name nats -p 4222:4222 -p 8222:8222 nats:2.15.4-alpine --jetstream -m 8222
-          $timeout = 30
-          for ($i = 0; $i -lt $timeout; $i++) {
-            try {
-              $response = Invoke-WebRequest -Uri "http://localhost:8222/healthz" -UseBasicParsing -ErrorAction SilentlyContinue
-              if ($response.StatusCode -eq 200) {
-                Write-Host "NATS is ready"
-                break
-              }
-            } catch {
-              Write-Host "Waiting for NATS..."
-              Start-Sleep -Seconds 1
-            }
-          }
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
-          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - name: Verify release is on main
         run: |
           git merge-base --is-ancestor HEAD origin/main
           if ($LASTEXITCODE -ne 0) {
             throw "Release tag '$env:RELEASE_TAG' must point to a commit on main."
           }
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-      - name: Validate release state
-        uses: wyrd-company/intentional@0.4.1
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup
+      - name: Install Intentional
+        uses: wyrd-company/intentional@0f5ba4ec04c1505831a40f558eb64ab1761d63ef  # 0.4.1
         with:
           intentional-version: 0.4.1
-          command: check
-      - name: Build
-        run: dotnet build src/Community.NServiceBus.Transport.Nats.slnx --configuration Release
-      - name: Run Unit Tests
-        run: dotnet test src/Community.NServiceBus.Transport.Nats.Tests --configuration Release --verbosity normal
-      - name: Run Transport Tests
-        run: dotnet test src/Community.NServiceBus.Transport.Nats.TransportTests --configuration Release --no-build --verbosity normal
-        env:
-          NATS_CONNECTION_STRING: nats://localhost:4222
-      - name: Run Acceptance Tests
-        run: dotnet test src/Community.NServiceBus.Transport.Nats.AcceptanceTests --configuration Release --no-build --verbosity normal
-        env:
-          NATS_CONNECTION_STRING: nats://localhost:4222
+          command: status
+      - name: Start NATS with JetStream
+        run: task nats:up
+      - name: Check
+        run: task check
       - name: Publish artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: nugets
           path: nugets/*
           retention-days: 30
+          if-no-files-found: error
+
+  # Only this job can write to the repository or request an OIDC token, and it runs no code from the repository or its dependencies.
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: nugets
+          path: nugets
       - name: Log in to NuGet with OIDC
-        uses: NuGet/login@v1
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841  # v1.2.0
         id: nuget-login
         with:
           user: boblangley
@@ -96,8 +86,8 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5  # v3.1.1
         with:
-          tag_name: ${{ inputs.tag || github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
           files: nugets/*
           generate_release_notes: true

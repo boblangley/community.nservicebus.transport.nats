@@ -1,4 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>boblangley/.github:renovate-config"]
+  "extends": ["github>boblangley/.github:renovate-config"],
+  "customManagers": [
+    {
+      "description": "Keep the Intentional CLI version in step with the action that installs it, and in the install commands.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/", "/^\\.devcontainer/devcontainer\\.json$/", "/^CONTRIBUTING\\.md$/"],
+      "matchStrings": ["intentional-version: (?<currentValue>\\d+\\.\\d+\\.\\d+)", "@wyrd-company/intentional@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "wyrd-company/intentional",
+      "datasourceTemplate": "github-releases"
+    }
+  ]
 }

@@ -6,86 +6,51 @@ on:
       - release-*
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
 env:
   DOTNET_NOLOGO: true
 defaults:
   run:
     shell: pwsh
 jobs:
-  intentional:
-    name: Intentional
+  check:
+    name: Check
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
-      - name: Validate release state
-        uses: wyrd-company/intentional@0.4.1
+          persist-credentials: false
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup
+      - name: Install Intentional
+        uses: wyrd-company/intentional@0f5ba4ec04c1505831a40f558eb64ab1761d63ef  # 0.4.1
         with:
           intentional-version: 0.4.1
-          command: check
+          command: status
+      - name: Start NATS with JetStream
+        run: task nats:up
+      - name: Check
+        run: task check
 
-  build:
-    name: Build
+  build-windows:
+    name: Build (Windows)
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
+          persist-credentials: false
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup
       - name: Build
-        run: dotnet build src/Community.NServiceBus.Transport.Nats --configuration Release
+        run: task build
       - name: Upload packages
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: nuget-packages
           path: nugets/
           retention-days: 7
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-      - name: Start NATS with JetStream
-        run: |
-          docker run -d --name nats -p 4222:4222 -p 8222:8222 nats:2.15.4-alpine --jetstream -m 8222
-          $timeout = 30
-          for ($i = 0; $i -lt $timeout; $i++) {
-            try {
-              $response = Invoke-WebRequest -Uri "http://localhost:8222/healthz" -UseBasicParsing -ErrorAction SilentlyContinue
-              if ($response.StatusCode -eq 200) {
-                Write-Host "NATS is ready"
-                break
-              }
-            } catch {
-              Write-Host "Waiting for NATS..."
-              Start-Sleep -Seconds 1
-            }
-          }
-      - name: Build
-        run: dotnet build src/Community.NServiceBus.Transport.Nats.slnx --configuration Release
-      - name: Run Unit Tests
-        run: dotnet test src/Community.NServiceBus.Transport.Nats.Tests --configuration Release --verbosity normal
-      - name: Run Transport Tests
-        run: dotnet test src/Community.NServiceBus.Transport.Nats.TransportTests --configuration Release --no-build --verbosity normal
-        env:
-          NATS_CONNECTION_STRING: nats://localhost:4222
-      - name: Run Acceptance Tests
-        run: dotnet test src/Community.NServiceBus.Transport.Nats.AcceptanceTests --configuration Release --no-build --verbosity normal
-        env:
-          NATS_CONNECTION_STRING: nats://localhost:4222
