@@ -1,0 +1,103 @@
+version: "3"
+
+vars:
+  SOLUTION: src/Community.NServiceBus.Transport.Nats.slnx
+  UNIT_TESTS: src/Community.NServiceBus.Transport.Nats.Tests
+  TRANSPORT_TESTS: src/Community.NServiceBus.Transport.Nats.TransportTests
+  ACCEPTANCE_TESTS: src/Community.NServiceBus.Transport.Nats.AcceptanceTests
+  NATS: '{{.NATS_CONNECTION_STRING | default .NATS_URL | default (printf "nats://localhost:%s" (.NATS_PORT | default "4222"))}}'
+
+tasks:
+  default:
+    desc: List the tasks
+    cmds:
+      - task --list
+    silent: true
+
+  restore:
+    desc: Restore packages exactly as the lockfiles record them
+    run: once
+    cmds:
+      - dotnet restore {{.SOLUTION}} --locked-mode
+
+  lock:
+    desc: Update the lockfiles after changing a package reference
+    cmds:
+      - dotnet restore {{.SOLUTION}} --force-evaluate
+
+  lint:
+    desc: Check the code and its formatting, changing nothing
+    deps: [restore]
+    cmds:
+      - rumdl check .
+      - ryl check .
+      - ryl format --check .
+      - dotnet format {{.SOLUTION}} --verify-no-changes --no-restore
+      - intentional check
+
+  lint:commit-msg:
+    desc: Check a commit message follows Conventional Commits
+    # The commit-msg hook passes the path of the message file as CLI_ARGS.
+    cmds:
+      - |
+          head -n 1 "{{.CLI_ARGS}}" | grep -Eq '^((build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([^()]+\))?!?: .+|Merge .+|Revert .+|(fixup|squash|amend)! .+)' || { echo 'The commit subject must follow Conventional Commits: type(scope): description'; exit 1; }
+
+  format:
+    desc: Rewrite files to the repository's formatting
+    deps: [restore]
+    cmds:
+      - rumdl fmt .
+      - ryl format .
+      - dotnet format {{.SOLUTION}} --no-restore
+
+  build:
+    desc: Build the solution in Release, writing the NuGet packages to nugets/
+    deps: [restore]
+    cmds:
+      - dotnet build {{.SOLUTION}} --configuration Release --no-restore
+
+  nats:up:
+    desc: Start NATS with JetStream in Docker and wait until it is healthy
+    cmds:
+      - docker compose -f .config/compose.yml up -d --wait
+
+  nats:down:
+    desc: Stop and remove the NATS container
+    cmds:
+      - docker compose -f .config/compose.yml down
+
+  test:
+    desc: Run the full test suite (needs NATS, see nats:up)
+    deps: [restore]
+    cmds:
+      - task: test:unit
+      - task: test:integration
+
+  test:unit:
+    desc: Run the tests that need no NATS server
+    deps: [restore]
+    cmds:
+      - dotnet test {{.UNIT_TESTS}} --configuration Release --no-restore
+
+  test:integration:
+    desc: Run the transport and acceptance tests against NATS
+    deps: [restore]
+    env:
+      NATS_CONNECTION_STRING: '{{.NATS}}'
+      NATS_URL: '{{.NATS}}'
+    cmds:
+      # One suite at a time: both use the same stream names on the server.
+      - dotnet test {{.TRANSPORT_TESTS}} --configuration Release --no-restore
+      - dotnet test {{.ACCEPTANCE_TESTS}} --configuration Release --no-restore
+
+  audit:
+    desc: Fail on a known-vulnerable package, direct or transitive (needs network)
+    cmds:
+      - dotnet restore {{.SOLUTION}} --force --locked-mode -p:AuditAsError=true
+
+  check:
+    desc: Run everything CI runs, before pushing (needs NATS, see nats:up)
+    cmds:
+      - task: lint
+      - task: test
+      - task: build

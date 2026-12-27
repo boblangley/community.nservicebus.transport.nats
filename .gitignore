@@ -54,3 +54,13 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Local environment, editor state and tool caches
+.env
+.env.*
+!.env.example
+.vs/
+.idea/
+*.user
+*.suo
+.venv/
