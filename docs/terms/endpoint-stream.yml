@@ -1,0 +1,3 @@
+$schema: https://refinery.systems/ontology/term
+title: Endpoint stream
+description: The JetStream stream that holds one endpoint's messages, named {prefix}-{endpoint}. It takes unicast messages directly and receives events and due delayed messages by sourcing.

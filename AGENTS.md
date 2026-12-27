@@ -1,70 +1,46 @@
-# AGENTS.md
+# Community.NServiceBus.Transport.Nats
 
-High-level overview for AI agents working on this repository.
+A community NServiceBus transport for NATS JetStream, published to NuGet as `Community.NServiceBus.Transport.Nats`. It is independent of Particular Software.
 
-## What This Is
+## Why this exists
 
-NServiceBus transport implementation for NATS JetStream. Enables NServiceBus messaging over NATS with durable streams, pub/sub, and delayed delivery.
+- Teams that run NATS can use NServiceBus on it: there is a community transport where Particular Software does not ship one.
 
-## Repository Structure
+## Outcomes
 
-```
-src/
-  Community.NServiceBus.Transport.Nats/        # Main transport library
-    NatsTransport.cs                           # Entry point, TransportDefinition
-    NatsTransportInfrastructure.cs             # Creates pumps/dispatcher
-    Sending/MessageDispatcher.cs               # Sends messages to JetStream
-    Receiving/MessagePump.cs                   # Single consumer loop for all message types
-    Administration/TopologyManager.cs          # Manages streams/consumers, subscription management
-    Administration/SubscriptionManager.cs      # NServiceBus ISubscriptionManager implementation
-    Diagnostics/NatsTransportDiagnostics.cs    # OpenTelemetry instrumentation
-  Community.NServiceBus.Transport.Nats.TransportTests/     # Unit/integration tests
-  Community.NServiceBus.Transport.Nats.AcceptanceTests/    # End-to-end tests
+- NServiceBus endpoints send, publish and subscribe, delay delivery, recover from failures and scale out as competing consumers on JetStream, using the server's own features.
+- Particular's transport and acceptance test suites verify the behaviour.
+- The transport offers only the transaction modes JetStream can honour: `ReceiveOnly` and `None`.
 
-docs/
-  configuration.md    # End-user configuration guide
-  operations.md       # Deployment, NATS CLI commands
-  architecture.md     # Technical implementation details
-```
+## Glossary
 
-## Key Concepts
+- [Endpoint stream](docs/terms/endpoint-stream.yml): the stream holding one endpoint's messages.
+- [Events stream](docs/terms/events-stream.yml): the central stream that captures every published event.
+- [Delayed stream](docs/terms/delayed-stream.yml): the central stream that holds scheduled messages until they are due.
+- [Sourcing](docs/terms/sourcing.yml): server-side copying of messages between streams.
+- [Stream prefix](docs/terms/stream-prefix.yml): the string that starts stream and subject names.
 
-### Stream Topology
-- `{prefix}-events` - Central events stream captures all published events
-- `{prefix}-delayed` - Central delayed stream with native scheduling (AllowMsgSchedules=true)
-- `{prefix}-{endpoint}` - Per-endpoint stream with Sources from events and delayed streams
-- `{prefix}-{endpoint}-error` - Error queue stream
+## Orient
 
-### Message Flow
-
-1. **Unicast**: Publish to `{prefix}.endpoint.{destination}` → endpoint stream → consumer
-2. **Multicast**: Publish to `{prefix}.events.{type}` → central events stream → sourcing copies to subscribed endpoint streams → consumer
-3. **Delayed**: Publish to `{prefix}.delayed.{endpoint}.{id}` with `Nats-Schedule` headers → NATS holds until scheduled time → delivers to `{prefix}.ready.{endpoint}` → sourcing copies to endpoint stream → consumer
-
-### JetStream Sourcing
-Endpoint streams use Sources (server-side message copying) to receive events and delayed messages:
-- Sources from `{prefix}-events` with filter for subscribed event types
-- Sources from `{prefix}-delayed` with filter `{prefix}.ready.{endpoint}`
-
-**Constraint**: Streams with Sources cannot have `AllowMsgSchedules = true` (mutually exclusive). This is why we use separate central streams.
-
-## Running Tests
-
-```bash
-# Start NATS (devcontainer has this pre-configured)
-docker run -d --name nats -p 4222:4222 -p 8222:8222 nats:2.15.4-alpine --jetstream -m 8222
-
-# Run tests
-dotnet test src/Community.NServiceBus.Transport.Nats.TransportTests
-dotnet test src/Community.NServiceBus.Transport.Nats.AcceptanceTests
+```tree
+.
+├── .intentional/   # the release unit and pending change intents
+└── src/
+    ├── Community.NServiceBus.Transport.Nats/                   # the published package
+    ├── Community.NServiceBus.Transport.Nats.Tests/             # unit tests, no server needed
+    ├── Community.NServiceBus.Transport.Nats.TransportTests/    # Particular's transport suite, needs NATS
+    └── Community.NServiceBus.Transport.Nats.AcceptanceTests/   # Particular's end-to-end suite, needs NATS
 ```
 
-Environment variable: `NATS_CONNECTION_STRING` (default: `nats://localhost:4222` or `nats://nats:4222` in devcontainer)
+- Checks: `task nats:up`, then `task check`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
+- Read [docs/architecture.md](docs/architecture.md) before changing stream topology or message flow.
+- Releases are managed by Intentional: add an intent for a consumer-facing change to release unit `nats-transport`, and leave the project version and `CHANGELOG.md` to the release tooling. `intentional skill` gives the agent workflow. Read [docs/releasing.md](docs/releasing.md) before preparing a release.
+- Follow Particular's conventions: bare SemVer tags such as `1.0.0` or `1.0.0-beta1`, PowerShell as the default shell in workflows, and packages written to `nugets/`.
+- To watch message flow: `nats sub "nsb.>"`, `nats stream view nsb-sales --count 10`, `nats stream info nsb-sales` (shows subscribed event subjects) and `nats consumer info nsb-sales sales-main`.
 
-## Lessons Learned
+## Thar be Dragons
 
-### NatsHeaders Becomes Read-Only After Publish
-After calling `jetStream.PublishAsync()`, the headers object becomes immutable. When publishing to multiple subjects (polymorphic events), clone headers for each publish:
+- `NatsHeaders` become read-only once published. When publishing to several subjects, such as a polymorphic event, clone the headers for each publish.
 
 ```csharp
 foreach (var typeName in typeHierarchy)
@@ -75,40 +51,5 @@ foreach (var typeName in typeHierarchy)
 }
 ```
 
-### CI/CD Pattern
-
-Release versions and pending changes are managed by Intentional. Read
-`.intentional/config.yml`, run `intentional status` and `intentional check`,
-and use `intentional skill` for the CLI's agent workflow. Add an intent for
-consumer-facing changes to release unit `nats-transport`; do not change its
-project version manually. See [docs/releasing.md](docs/releasing.md) before
-preparing a release.
-
-Follows Particular's conventions:
-- Version tags without `v` prefix: `1.0.0`, `1.0.0-beta1`
-- PowerShell as default shell in workflows
-- Packages output to `nugets/` folder
-
-### Debug Message Flow
-```bash
-# Watch messages in real-time
-nats sub "nsb.>"
-
-# View endpoint stream contents (includes unicast, events, scheduled)
-nats stream view nsb-sales --count 10
-
-# Check consumer state
-nats consumer info nsb-sales sales-main
-
-# View stream subjects (to see subscribed event types)
-nats stream info nsb-sales
-```
-
-## Important Files
-
-| File | Purpose |
-|------|---------|
-| `MessageDispatcher.cs` | All message sending logic, polymorphic publishing, delayed delivery |
-| `MessagePump.cs` | Single consumer loop, concurrency control |
-| `TopologyManager.cs` | Stream/consumer CRUD, manages Sources for subscriptions |
-| `NatsTransportDiagnostics.cs` | OpenTelemetry instrumentation |
+- A JetStream stream cannot have both `Sources` and `AllowMsgSchedules`. That is why events and delayed messages use separate central streams and endpoint streams only source.
+- The two integration suites read different variables: the transport tests read `NatsTransport_ConnectionString` or `NATS_URL` (plus `NATS_MONITOR_URL`, defaulting to port `8222` on the NATS host, for connection cleanup checks), and the acceptance tests read `NATS_CONNECTION_STRING`, defaulting to `nats://nats:4222`. `task test` sets both connection variables; a bare `dotnet test` needs them set and needs NATS running with `-m 8222`.
