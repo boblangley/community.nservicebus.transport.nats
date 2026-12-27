@@ -1,0 +1,3 @@
+$schema: https://refinery.systems/ontology/term
+title: Events stream
+description: The single stream, named {prefix}-events, that captures every published event before endpoint streams source the types they subscribe to.

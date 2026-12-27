@@ -1,0 +1,3 @@
+$schema: https://refinery.systems/ontology/term
+title: Stream prefix
+description: The string that starts the transport's stream and subject names, set with NatsTransport.StreamPrefix and nsb by default.
