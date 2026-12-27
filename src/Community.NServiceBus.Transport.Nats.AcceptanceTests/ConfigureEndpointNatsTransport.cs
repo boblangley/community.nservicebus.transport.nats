@@ -1,7 +1,7 @@
-using NServiceBus;
-using NServiceBus.AcceptanceTesting.Support;
 using NATS.Client.Core;
 using NATS.Client.JetStream;
+using NServiceBus;
+using NServiceBus.AcceptanceTesting.Support;
 using NUnit.Framework;
 
 class ConfigureEndpointNatsTransport : IConfigureEndpointTestExecution
