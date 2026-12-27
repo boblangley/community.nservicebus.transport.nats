@@ -1,7 +1,7 @@
 namespace NServiceBus.Transport.Nats.Tests.HealthChecks;
 
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 using global::NATS.Client.Core;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NUnit.Framework;
 
 [TestFixture]
