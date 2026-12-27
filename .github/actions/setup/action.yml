@@ -1,0 +1,17 @@
+name: Set up the toolchain
+description: Install the .NET SDK from global.json and the pinned command-line tools
+runs:
+  using: composite
+  steps:
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
+      with:
+        global-json-file: global.json
+    - name: Install command-line tools
+      shell: pwsh
+      run: |
+        $python = $IsWindows ? 'python' : 'python3'
+        & $python -m venv "$env:RUNNER_TEMP/tools"
+        $bin = Join-Path $env:RUNNER_TEMP 'tools' ($IsWindows ? 'Scripts' : 'bin')
+        & (Join-Path $bin 'python') -m pip install --require-hashes -r .config/requirements-tools.txt
+        $bin >> $env:GITHUB_PATH
