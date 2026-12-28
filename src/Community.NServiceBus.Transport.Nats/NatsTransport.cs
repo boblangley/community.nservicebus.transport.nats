@@ -116,35 +116,46 @@ public sealed class NatsTransport : TransportDefinition
     {
         ValidateStreamPrefix(StreamPrefix);
 
-        connectionManager = new NatsConnectionManager(
+        var manager = new NatsConnectionManager(
             ConnectionString,
             ConnectionName ?? hostSettings.Name,
             LoggerFactory,
             hostSettings.CriticalErrorAction,
             ConfigureNatsOptions);
-        await connectionManager.ConnectAsync(cancellationToken);
+        connectionManager = manager;
 
-        var jetStream = connectionManager.JetStream;
-        var topologyManager = new TopologyManager(jetStream, StreamPrefix, AckWait, LoggerFactory);
-
-        var infrastructure = new NatsTransportInfrastructure(
-            connectionManager,
-            topologyManager,
-            jetStream,
-            receivers,
-            StreamPrefix,
-            hostSettings.CriticalErrorAction,
-            TimeToWaitBeforeTriggeringCircuitBreaker,
-            LoggerFactory);
-
-        if (hostSettings.SetupInfrastructure)
+        try
         {
-            await infrastructure.SetupInfrastructure(receivers, sendingAddresses, cancellationToken);
+            await manager.ConnectAsync(cancellationToken);
+
+            var jetStream = manager.JetStream;
+            var topologyManager = new TopologyManager(jetStream, StreamPrefix, AckWait, LoggerFactory);
+
+            var infrastructure = new NatsTransportInfrastructure(
+                manager,
+                topologyManager,
+                jetStream,
+                receivers,
+                StreamPrefix,
+                hostSettings.CriticalErrorAction,
+                TimeToWaitBeforeTriggeringCircuitBreaker,
+                LoggerFactory);
+
+            if (hostSettings.SetupInfrastructure)
+            {
+                await infrastructure.SetupInfrastructure(receivers, sendingAddresses, cancellationToken);
+            }
+
+            WriteStartupDiagnostics(hostSettings, manager);
+
+            return infrastructure;
         }
-
-        WriteStartupDiagnostics(hostSettings, connectionManager);
-
-        return infrastructure;
+        catch
+        {
+            Interlocked.CompareExchange(ref connectionManager, null, manager);
+            await manager.DisposeAsync();
+            throw;
+        }
     }
 
     public override IReadOnlyCollection<TransportTransactionMode> GetSupportedTransactionModes() =>
