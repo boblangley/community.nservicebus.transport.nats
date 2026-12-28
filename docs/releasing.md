@@ -36,7 +36,7 @@ intentional check
 5. `release.yml` pauses at the `Approve production` gate in the `publish-nuget` GitHub environment. Once a required reviewer approves the run (and approves the waiting `publish-nuget` publish job), `publish-nuget.yml` exchanges an OIDC token via `NuGet/login`, pushes `.nupkg` and `.snupkg` to NuGet.org, and waits until `v3-flatcontainer` serves the signed package with matching uncompressed entries.
 6. `release.yml` publishes the GitHub Release notes and clears `intentional-release/in-flight`.
 
-To retry a failed release, re-run only the failed jobs of the `Release` workflow run. To abandon a stuck release before it publishes, dispatch `abandon.yml` from `main` with its release tag.
+To retry a failed release, re-run only the failed jobs of the `Release` workflow run. To abandon a release before it publishes, first reject the waiting deployment or cancel the active `Release` run (because `release.yml` and `abandon.yml` share the `intentional-release` concurrency group without cancellation), then dispatch `abandon.yml` from `main` with its release tag.
 
 ## NuGet.org Trusted Publishing setup
 
@@ -50,7 +50,7 @@ The Trusted Publishing policy on nuget.org must match:
 - Environment: `publish-nuget`
 - Package scope: allow pushing new versions of `Community.NServiceBus.Transport.Nats`
 
-Remove or replace any remaining unscoped `release.yml` Trusted Publishing policy on nuget.org so unscoped workflow runs cannot publish.
+Remove or replace any remaining unscoped `release.yml` Trusted Publishing policy on nuget.org so unscoped workflow runs cannot publish. If nuget.org marks the new policy temporarily active, complete the first successful token exchange within seven days to make it permanent (or renew the policy on nuget.org and re-run failed jobs).
 
 In GitHub repository settings:
 
