@@ -26,10 +26,7 @@ jobs:
       - name: Set up the toolchain
         uses: ./.github/actions/setup
       - name: Install Intentional
-        uses: wyrd-company/intentional@0f5ba4ec04c1505831a40f558eb64ab1761d63ef  # 0.4.1
-        with:
-          intentional-version: 0.4.1
-          command: status
+        uses: ./.github/actions/intentional-release/install
       - name: Start NATS with JetStream
         run: task nats:up
       - name: Check
