@@ -26,7 +26,7 @@ The transport tests use the NATS HTTP monitoring endpoint to check connection cl
 ### Start NATS with JetStream
 
 ```bash
-docker run -d --name nats -p 4222:4222 -p 8222:8222 nats:2.15.2-alpine --jetstream -m 8222
+docker run -d --name nats -p 4222:4222 -p 8222:8222 nats:2.15.4-alpine --jetstream -m 8222
 ```
 
 ### Run the tests
