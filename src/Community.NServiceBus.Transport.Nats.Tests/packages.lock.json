@@ -36,9 +36,9 @@
       },
       "Particular.Approvals": {
         "type": "Direct",
-        "requested": "[1.0.0, )",
-        "resolved": "1.0.0",
-        "contentHash": "pq7RByqKduaH8f93h87g9I6fzpAU8Q03kdVpEoBpcpzADclKUbPQRyOG7yn9F8gBInkMOY06Lzxnc4NOEUGoeQ=="
+        "requested": "[2.0.1, )",
+        "resolved": "2.0.1",
+        "contentHash": "jssNS4XPjpftzmhVZL+D8rLKD8RWOEx/B2vcXZALxxY5hP5/7Bl86/OBPZXlCQqlaWwGld8eXDYS4+bYMhUNaw=="
       },
       "PublicApiGenerator": {
         "type": "Direct",
