@@ -71,7 +71,7 @@ public class NatsTcpHealthProbeTests
 
         // Verify port is no longer in use
         using var client = new TcpClient();
-        Assert.ThrowsAsync<SocketException>(async () =>
+        await Assert.ThrowsAsync<SocketException>(async () =>
             await client.ConnectAsync("127.0.0.1", 18083));
     }
 
