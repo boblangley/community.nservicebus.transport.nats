@@ -92,7 +92,7 @@ jobs:
       - name: Activate template .NET SDK for NuGet
         if: contains(fromJSON(env.TARGETS), 'nuget') && hashFiles('global.json') == ''
         env:
-          NUGET_DOTNET_VERSION: "10.0"
+          NUGET_DOTNET_VERSION: "11.0"
           SETUP_DOTNET_VERSION: ${{ steps.setup-nuget-dotnet.outputs.dotnet-version }}
         run: python3 .github/actions/intentional-release/builds/nuget.py check-sdk "$NUGET_DOTNET_VERSION" "$PWD" "$RUNNER_TEMP/dotnet-sdk"
       - name: Create the NuGet build output directory
