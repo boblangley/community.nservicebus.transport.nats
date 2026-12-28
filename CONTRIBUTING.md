@@ -14,8 +14,10 @@ Without the dev container, install the .NET SDK that [global.json](global.json) 
 npm install --global @wyrd-company/intentional@0.4.1
 python3 -m venv .venv
 .venv/bin/pip install --require-hashes -r .config/requirements-tools.txt
-export PATH="$PWD/.venv/bin:$PATH"
+source .venv/bin/activate
 ```
+
+Activate `.venv` (`source .venv/bin/activate`) in any new shell before running `task`. The installed git hooks automatically prepend `.venv/bin` to `PATH`.
 
 Then install the git hooks:
 

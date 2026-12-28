@@ -6,6 +6,7 @@ vars:
   TRANSPORT_TESTS: src/Community.NServiceBus.Transport.Nats.TransportTests
   ACCEPTANCE_TESTS: src/Community.NServiceBus.Transport.Nats.AcceptanceTests
   NATS: '{{.NATS_CONNECTION_STRING | default .NATS_URL | default (printf "nats://localhost:%s" (.NATS_PORT | default "4222"))}}'
+  NATS_MONITOR: '{{.NATS_MONITOR_URL | default (printf "http://localhost:%s" (.NATS_MONITOR_PORT | default "8222"))}}'
 
 tasks:
   default:
@@ -32,6 +33,7 @@ tasks:
       - rumdl check .
       - ryl check .
       - ryl format --check .
+      - python3 -I scripts/check_licenses.py
       - dotnet format {{.SOLUTION}} --verify-no-changes --no-restore
       - intentional check
 
@@ -85,6 +87,7 @@ tasks:
     env:
       NATS_CONNECTION_STRING: '{{.NATS}}'
       NATS_URL: '{{.NATS}}'
+      NATS_MONITOR_URL: '{{.NATS_MONITOR}}'
     cmds:
       # One suite at a time: both use the same stream names on the server.
       - dotnet test {{.TRANSPORT_TESTS}} --configuration Release --no-restore

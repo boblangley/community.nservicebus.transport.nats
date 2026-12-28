@@ -3,12 +3,12 @@
 pre-commit:
   jobs:
     - name: format
-      run: task format
+      run: 'PATH="$PWD/.venv/bin:$PATH" task format'
       stage_fixed: true
     - name: lint
-      run: task lint
+      run: 'PATH="$PWD/.venv/bin:$PATH" task lint'
 
 commit-msg:
   jobs:
     - name: conventional-commit
-      run: task lint:commit-msg -- {1}
+      run: 'PATH="$PWD/.venv/bin:$PATH" task lint:commit-msg -- {1}'
