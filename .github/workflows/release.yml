@@ -1,93 +1,152 @@
+# Rendered by Intentional Release's release-chain template. Apply the template again to change it.
+#
+# One run of this workflow carries a release on the standalone chain, from its
+# build to its end. version.yml starts it at the version tag of the release
+# unit named first in the release's plan, so every workflow it calls comes from
+# the tagged commit. Each job calls one step's workflow, and the plan decides
+# which jobs the release runs. To retry a failed release, re-run the run's
+# failed jobs: only they and the jobs after them run again, with the build
+# that was tested. To give up on a release, run abandon.yml with its version
+# tag.
 name: Release
+
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        description: Existing release tag to publish
+      release:
+        description: The release's version tag, of the release unit named first in its plan. Run the workflow at that tag.
         required: true
         type: string
-  push:
-    tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
-      - '[0-9]+.[0-9]+.[0-9]+-*'
-permissions:
-  contents: read
-concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
-  cancel-in-progress: false
-env:
-  DOTNET_NOLOGO: true
-  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
-defaults:
-  run:
-    shell: pwsh
-jobs:
-  build:
-    name: Build and test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Validate release tag
-        run: |
-          if ($env:RELEASE_TAG -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$') {
-            throw "Expected a bare SemVer release tag, got '$env:RELEASE_TAG'."
-          }
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-          ref: refs/tags/${{ env.RELEASE_TAG }}
-      - name: Verify release is on main
-        run: |
-          git merge-base --is-ancestor HEAD origin/main
-          if ($LASTEXITCODE -ne 0) {
-            throw "Release tag '$env:RELEASE_TAG' must point to a commit on main."
-          }
-      - name: Set up the toolchain
-        uses: ./.github/actions/setup
-      - name: Install Intentional
-        uses: wyrd-company/intentional@0f5ba4ec04c1505831a40f558eb64ab1761d63ef  # 0.4.1
-        with:
-          intentional-version: 0.4.1
-          command: status
-      - name: Start NATS with JetStream
-        run: task nats:up
-      - name: Check
-        run: task check
-      - name: Publish artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: nugets
-          path: nugets/*
-          retention-days: 30
-          if-no-files-found: error
+      plan:
+        description: The release's plan, as JSON on one line, as version.yml passes it.
+        required: true
+        type: string
 
-  # Only this job can write to the repository or request an OIDC token, and it runs no code from the repository or its dependencies.
-  publish:
-    name: Publish
-    needs: build
+# One run of this workflow or of abandon.yml at a time, every re-run attempt
+# included. GitHub keeps up to 100 others waiting, in the order they arrived,
+# and cancels a new run beyond that.
+concurrency:
+  group: intentional-release
+  cancel-in-progress: false
+  queue: max
+
+permissions: {}
+
+jobs:
+  claim:
+    name: Claim the release
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      id-token: write
+      contents: write # creates and deletes the release's claim, a custom ref
+      actions: read # verifies the approval environment has required reviewers before approve
+    outputs:
+      claimed: ${{ steps.claim.outputs.claimed }}
+      tags: ${{ steps.claim.outputs.tags }}
     steps:
-      - name: Download packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: nugets
-          path: nugets
-      - name: Log in to NuGet with OIDC
-        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841  # v1.2.0
-        id: nuget-login
-        with:
-          user: boblangley
-      - name: Push to NuGet
-        run: dotnet nuget push nugets/*.nupkg --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+          persist-credentials: false
+          sparse-checkout: .github/actions/intentional-release
+      - id: claim
         env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5  # v3.1.1
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+          PLAN: ${{ inputs.plan }}
+        run: bash .github/actions/intentional-release/release/claim.sh "$RELEASE" "$PLAN"
+      - name: Check the approval environment
+        if: steps.claim.outputs.claimed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVAL_ENVIRONMENT: "publish-nuget"
+        run: bash .github/actions/intentional-release/release/check-environment.sh "$APPROVAL_ENVIRONMENT"
+
+  build:
+    needs: claim
+    if: needs.claim.outputs.claimed == 'true'
+    permissions:
+      contents: write # stages the files on the draft GitHub Release
+      id-token: write # attests the staged files' build provenance in a public repository
+      attestations: write
+    uses: ./.github/workflows/build.yml
+    with:
+      release: ${{ inputs.release }}
+
+  smoke-nuget:
+    needs: [claim, build]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['nuget'].kind == 'nuget'
+    permissions:
+      contents: write # GitHub lists draft releases only to callers with push access.
+    uses: ./.github/workflows/smoke.yml
+    with:
+      release: ${{ inputs.release }}
+      step: "smoked:nuget"
+      staged: ${{ needs.build.outputs.staged }}
+
+  approve:
+    name: Approve production
+    needs: [claim, build, smoke-nuget]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
+    environment: "publish-nuget"
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Record approval
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: echo "Approved release $RELEASE for production."
+
+  publish-nuget:
+    needs: [claim, build, smoke-nuget, approve]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['nuget'].kind == 'nuget'
+    permissions:
+      contents: write
+      id-token: write # the registry trusts the run's OIDC token through trusted publishing
+    uses: ./.github/workflows/publish-nuget.yml
+    with:
+      release: ${{ inputs.release }}
+      staged: ${{ needs.build.outputs.staged }}
+
+  publish-notes:
+    name: Publish the GitHub Release
+    needs: [claim, build, smoke-nuget, approve, publish-nuget]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # publishes the GitHub Release and removes staged files by default
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: nugets/*
-          generate_release_notes: true
+          persist-credentials: false
+          sparse-checkout: .github/actions/intentional-release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+          PLAN: ${{ inputs.plan }}
+          STAGED: ${{ needs.build.outputs.staged }}
+        run: bash .github/actions/intentional-release/staged/publish-notes.sh "$RELEASE"
+
+  end:
+    name: End the release
+    needs: [claim, build, smoke-nuget, approve, publish-nuget, publish-notes]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # deletes the in-flight mark and the release's claim
+      actions: write # starts version.yml for the next release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions/intentional-release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash .github/actions/intentional-release/release/end.sh "$RELEASE" "$DEFAULT_BRANCH"

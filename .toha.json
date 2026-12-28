@@ -1,0 +1,294 @@
+{
+  "$schema": "https://wyrd.foo/toha/schemas/applied-record/2",
+  "applications": [
+    {
+      "answers": {
+        "after_apply": null,
+        "announce": false,
+        "approval": true,
+        "approval_environment": "publish-nuget",
+        "approval_path": "github-environment",
+        "ci_workflow": "CI",
+        "deploy_target": "none",
+        "hooks": [],
+        "keep_staged_files": false,
+        "nuget_build_recipe": "",
+        "nuget_dotnet_version": "",
+        "nuget_packages": [
+          "Community.NServiceBus.Transport.Nats"
+        ],
+        "nuget_smoke_recipe": "",
+        "nuget_smoke_tfm": "",
+        "release_model": {
+          "$schema": "https://intentional.foo/schemas/release-model/1",
+          "paths": {
+            "config": ".intentional/config.yml",
+            "intents": ".intentional/intents",
+            "model": ".intentional/release-model.json"
+          },
+          "release_groups": {
+            "fixed": [],
+            "linked": []
+          },
+          "release_units": {
+            "nats-transport": {
+              "changelog": "src/Community.NServiceBus.Transport.Nats/CHANGELOG.md",
+              "depends_on": [],
+              "disposition": "managed",
+              "ecosystems": [
+                "msbuild"
+              ],
+              "path": "src/Community.NServiceBus.Transport.Nats",
+              "projections": [
+                {
+                  "adapter": "msbuild",
+                  "file": "Community.NServiceBus.Transport.Nats.csproj",
+                  "generic": false,
+                  "mode": "committed",
+                  "native_identity": "Community.NServiceBus.Transport.Nats",
+                  "workspace_file": "src/Community.NServiceBus.Transport.Nats/Community.NServiceBus.Transport.Nats.csproj"
+                }
+              ],
+              "release_record": "required",
+              "sources": [
+                {
+                  "detector": "msbuild-project",
+                  "path": "src/Community.NServiceBus.Transport.Nats/Community.NServiceBus.Transport.Nats.csproj"
+                }
+              ],
+              "tags": {
+                "primary": {
+                  "role": "primary",
+                  "tag_after": [],
+                  "template": "{version}"
+                }
+              }
+            }
+          },
+          "workspace_tags": {}
+        },
+        "requires_pull_requests": false,
+        "targets": [
+          "nuget"
+        ]
+      },
+      "commit": "dad8a0490230aeabf1435e9ec26ee8dc823f5418",
+      "context": {},
+      "generated": "2026-12-27T19:06:11.780162987-08:00[America/Los_Angeles]",
+      "parts": [],
+      "paths": {
+        ".github/actions/intentional-release/branch-refs.sh": {
+          "blob": "ebbcd80d71e482ff65f6c21ca32b97d8ba2792ec",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/builds/collect.sh": {
+          "blob": "34dc326bd6314afd01617476aab1750834daecc1",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/builds/extract.sh": {
+          "blob": "cc4effda2d17b34143224ee043a5bcfbd4bdaf9a",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/builds/nuget.py": {
+          "blob": "06c0dfacbd89cffff65952222aacfdd08f258212",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/builds/version.sh": {
+          "blob": "7120e17860b639be4ac10f295bd8f3abe40ad8f7",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/cut/action.yml": {
+          "blob": "036a772c86b75f26165c61a9e4677d8895462fa6",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/cut/cut.sh": {
+          "blob": "ea9fb2bcae86e767cbfd2d3976f03631b5b138d9",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/cut/hooks.sh": {
+          "blob": "e3129d03837e47437a2f17c1171821f46303c2e4",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/cut/release-contents.sh": {
+          "blob": "7e7d1f77ea6a4880822339469e402a3d3c0a08bb",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/describe/action.yml": {
+          "blob": "09a6d0083a11c7bb62693a7f9d4c0d759d9b9eff",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/describe/describe.sh": {
+          "blob": "43520f1df5bca4480d5574a7757a1c85a75ead29",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/download/smoke-homebrew.sh": {
+          "blob": "bb31c62ad077df6bcc734f5a17bbc9f53ecb33e3",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/download/smoke-nuget.py": {
+          "blob": "66ea784650833ebd56df809ac6f418e0bf16f65a",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/install/action.yml": {
+          "blob": "2d7256197a9090adacf5aad786a98ab7403ecd1d",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/install/check-pin.sh": {
+          "blob": "538a97a90f6377b26e66ffd7f05fb0efdc048293",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/publish/download.sh": {
+          "blob": "81d69264b9816ef85df2021ebbb695539e5d8cd8",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/publish/nuget.sh": {
+          "blob": "db9835bc37f1c651e779c8ba869cacd2be8a4e20",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/publish/registry-wait.sh": {
+          "blob": "070d25436b29266506b5a43da7689b5cd0a66d9b",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/release-targets.jq": {
+          "blob": "431d5307b954b786499aa043ec961d68cc4f54ae",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/release/check-environment.sh": {
+          "blob": "337b349df7f820db5068e4a2e21ee82ec4b94a83",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/release/claim.sh": {
+          "blob": "bfcfcd878c7c4fa9d1edcf59d3a89527424732e5",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/release/end.sh": {
+          "blob": "2dd03e56b47f199b1a01be1863df3eaf1148afd0",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/release/refs.sh": {
+          "blob": "cdc8a5459871c3829257d99602f625df663189cf",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/service.mjs": {
+          "blob": "4181df5febc9d1e6cfab53e3dffecc9d5dcb2619",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/stage/action.yml": {
+          "blob": "a18627e44eb3878ab4c5c5b8e3d39f6f8f6a20dd",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/stage/index.mjs": {
+          "blob": "665ba81d575f42163ecc0a75b27445c043e93ec4",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/staged/check-draft.sh": {
+          "blob": "a8ab6249f01ebb8a8a0de6e13ab381ca621f7f41",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/staged/check-files.sh": {
+          "blob": "5af5b005fc0d32242566e42477e57abebf97e27e",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/staged/publish-notes.sh": {
+          "blob": "f275632ebdb72adffe65c5cbe4d6f41e4cb849b2",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/standalone-refs.sh": {
+          "blob": "3c6892515fd2385a5de4be2f08a1efa71de4fa9d",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/start/start.sh": {
+          "blob": "e456db7b32cdd3d1dbf49b6ec3395e01fd9f6cc9",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional/action.yml": {
+          "blob": "d0dbb1c722dcca54c8d22fe6643a7b5124563c65",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/intentional/plan.json": {
+          "blob": "4a0559ab12648d0d4666dfe55168092da6ea8c7f",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/intentional/renovate.json": {
+          "blob": "0701f6857d71dcde34dc6b32910922a5c451def0",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/workflows/abandon.yml": {
+          "blob": "1b036ef35fc504fd39a424ebfde66485267158c4",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/workflows/build.yml": {
+          "blob": "2191924fe713c25ea3b4df06a67c2eeee43be7c9",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/workflows/publish-nuget.yml": {
+          "blob": "e47f5279c2f6aa15fd9bfc9a1c7e0d016c32ffe4",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/workflows/release.yml": {
+          "blob": "454cb0aae78868d210f9b20c2ad8ed21aebd26ca",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/workflows/smoke.yml": {
+          "blob": "dc68a606242f7bea9532d2c0c7af5d1fe9886858",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/workflows/version.yml": {
+          "blob": "c65da31c7e5454f83a48d06c866e7af86672a758",
+          "mode": "100644",
+          "origin": "toha"
+        }
+      },
+      "render_inputs": {
+        "previous": {
+          "answers": {},
+          "exists": false
+        },
+        "projection": 2
+      },
+      "source": "gh:wyrd-company/intentional-release#templates/release-chain",
+      "target": ".",
+      "template": "gh:wyrd-company/intentional-release@dad8a0490230aeabf1435e9ec26ee8dc823f5418#templates/release-chain",
+      "template_version": "0.7.0"
+    }
+  ]
+}
