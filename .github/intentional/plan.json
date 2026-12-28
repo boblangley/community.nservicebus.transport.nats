@@ -1,0 +1,21 @@
+{
+  "targets": {
+    "nuget": {
+      "kind": "nuget",
+      "release_unit": "nats-transport",
+      "follows": [],
+      "consumer_path": {
+        "packages": [
+          "Community.NServiceBus.Transport.Nats"
+        ],
+        "registry": "https://api.nuget.org/v3/index.json"
+      }
+    }
+  },
+  "environments": [],
+  "workflows": {
+    "built": "build.yml",
+    "smoked:nuget": "smoke.yml",
+    "published:nuget": "publish-nuget.yml"
+  }
+}

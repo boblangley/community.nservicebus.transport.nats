@@ -1,0 +1,25 @@
+name: Pack NuGet packages
+description: Pack Community.NServiceBus.Transport.Nats on a clean checkout with GeneratePackageOnBuild disabled.
+inputs:
+  version:
+    description: The release unit version being packaged.
+    required: true
+  output-directory:
+    description: Directory where the generated .nupkg and .snupkg files are written.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Pack Community.NServiceBus.Transport.Nats
+      shell: bash
+      env:
+        OUTPUT_DIRECTORY: ${{ inputs.output-directory }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$OUTPUT_DIRECTORY"
+        dotnet pack src/Community.NServiceBus.Transport.Nats/Community.NServiceBus.Transport.Nats.csproj \
+          --configuration Release \
+          -p:ContinuousIntegrationBuild=true \
+          -p:GeneratePackageOnBuild=false \
+          -p:RestoreLockedMode=true \
+          --output "$OUTPUT_DIRECTORY"

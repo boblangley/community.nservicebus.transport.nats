@@ -1,0 +1,48 @@
+{
+  "$schema": "https://intentional.foo/schemas/release-model/1",
+  "paths": {
+    "config": ".intentional/config.yml",
+    "intents": ".intentional/intents",
+    "model": ".intentional/release-model.json"
+  },
+  "release_groups": {
+    "fixed": [],
+    "linked": []
+  },
+  "release_units": {
+    "nats-transport": {
+      "changelog": "src/Community.NServiceBus.Transport.Nats/CHANGELOG.md",
+      "depends_on": [],
+      "disposition": "managed",
+      "ecosystems": [
+        "msbuild"
+      ],
+      "path": "src/Community.NServiceBus.Transport.Nats",
+      "projections": [
+        {
+          "adapter": "msbuild",
+          "file": "Community.NServiceBus.Transport.Nats.csproj",
+          "generic": false,
+          "mode": "committed",
+          "native_identity": "Community.NServiceBus.Transport.Nats",
+          "workspace_file": "src/Community.NServiceBus.Transport.Nats/Community.NServiceBus.Transport.Nats.csproj"
+        }
+      ],
+      "release_record": "required",
+      "sources": [
+        {
+          "detector": "msbuild-project",
+          "path": "src/Community.NServiceBus.Transport.Nats/Community.NServiceBus.Transport.Nats.csproj"
+        }
+      ],
+      "tags": {
+        "primary": {
+          "role": "primary",
+          "tag_after": [],
+          "template": "{version}"
+        }
+      }
+    }
+  },
+  "workspace_tags": {}
+}

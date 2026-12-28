@@ -32,7 +32,7 @@
 		"claude-code": "curl -fsSL https://claude.ai/install.sh | bash",
 		"dotnet-restore": "dotnet restore src/Community.NServiceBus.Transport.Nats.slnx --locked-mode",
 		"repo-tools": "uv venv --allow-existing /home/vscode/.venvs/repo-tools && uv pip install --python /home/vscode/.venvs/repo-tools --require-hashes -r .config/requirements-tools.txt",
-		"intentional": "npm install --global @wyrd-company/intentional@0.4.1",
+		"intentional": "npm install --global @wyrd-company/intentional@0.6.7",
 		"nats-cli": "curl -L https://github.com/nats-io/natscli/releases/download/v0.1.5/nats-0.1.5-linux-amd64.zip -o nats.zip && unzip nats.zip && sudo mv nats-0.1.5-linux-amd64/nats /usr/local/bin/ && rm -rf nats.zip nats-0.1.5-linux-amd64"
 	},
 

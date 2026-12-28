@@ -11,6 +11,7 @@
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/
+!.github/actions/intentional-release/release/
 [Rr]eleases/
 x64/
 x86/

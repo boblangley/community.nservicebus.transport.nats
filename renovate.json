@@ -1,6 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>boblangley/.github:renovate-config"],
+  "extends": [
+    "github>boblangley/.github:renovate-config",
+    "local>boblangley/community.nservicebus.transport.nats//.github/intentional/renovate"
+  ],
   "packageRules": [
     {
       "description": "Keep NUnit within the range supported by the NServiceBus integration test packages.",
@@ -15,11 +18,11 @@
   ],
   "customManagers": [
     {
-      "description": "Keep the Intentional CLI version in step with the action that installs it, and in the install commands.",
+      "description": "Keep the Intentional CLI version in local install commands up to date.",
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/", "/^\\.devcontainer/devcontainer\\.json$/", "/^CONTRIBUTING\\.md$/"],
-      "matchStrings": ["intentional-version: (?<currentValue>\\d+\\.\\d+\\.\\d+)", "@wyrd-company/intentional@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
-      "depNameTemplate": "wyrd-company/intentional",
+      "managerFilePatterns": ["/^\\.devcontainer/devcontainer\\.json$/", "/^CONTRIBUTING\\.md$/"],
+      "matchStrings": ["@wyrd-company/intentional@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "wyrd-company/intentional-cli",
       "datasourceTemplate": "github-releases"
     }
   ]
