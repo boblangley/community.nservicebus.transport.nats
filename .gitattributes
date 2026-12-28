@@ -12,3 +12,4 @@ src/Community.NServiceBus.Transport.Nats/CHANGELOG.md linguist-generated=true
 *.png binary
 *.jpg binary
 *.gif binary
+.intentional/release-model.json text eol=lf
