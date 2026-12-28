@@ -6,7 +6,9 @@ vars:
   TRANSPORT_TESTS: src/Community.NServiceBus.Transport.Nats.TransportTests
   ACCEPTANCE_TESTS: src/Community.NServiceBus.Transport.Nats.AcceptanceTests
   NATS: '{{.NATS_CONNECTION_STRING | default .NATS_URL | default (printf "nats://localhost:%s" (.NATS_PORT | default "4222"))}}'
-  NATS_MONITOR: '{{.NATS_MONITOR_URL | default (printf "http://%s:%s" ((.NATS | trimPrefix "nats://" | trimPrefix "tls://" | splitList "/" | first | splitList "@" | last | splitList ":" | first)) (.NATS_MONITOR_PORT | default "8222"))}}'
+  NATS_HOSTPORT: '{{.NATS | trimPrefix "nats://" | trimPrefix "tls://" | splitList "/" | first | splitList "@" | last}}'
+  NATS_HOST: '{{if hasPrefix "[" .NATS_HOSTPORT}}{{printf "%s]" (.NATS_HOSTPORT | splitList "]" | first)}}{{else}}{{.NATS_HOSTPORT | splitList ":" | first}}{{end}}'
+  NATS_MONITOR: '{{.NATS_MONITOR_URL | default (printf "http://%s:%s" .NATS_HOST (.NATS_MONITOR_PORT | default "8222"))}}'
 
 tasks:
   default:
