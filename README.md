@@ -35,7 +35,7 @@ dotnet add package Community.NServiceBus.Transport.Nats
 Start NATS and create a console app:
 
 ```sh
-docker run -d --name nats -p 4222:4222 nats:2.15.2-alpine --jetstream
+docker run -d --name nats -p 4222:4222 nats:2.15.4-alpine --jetstream
 dotnet new console -n Quickstart
 cd Quickstart
 dotnet add package Community.NServiceBus.Transport.Nats
