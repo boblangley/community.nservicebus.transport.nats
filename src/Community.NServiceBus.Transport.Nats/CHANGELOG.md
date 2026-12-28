@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.2
+
+### Fixes
+
+- Update NServiceBus to 10.2.11 and close the NATS connection if transport initialization fails.
+  
+  NServiceBus now asks the transport to create its JetStream streams when installers are enabled with `AddNServiceBusInstallers`. Installer-only runs close the NATS connection on shutdown.
+- Update the minimum versions of Microsoft.Extensions.Diagnostics.HealthChecks and Microsoft.Extensions.Logging.Abstractions to 10.0.16.
+
 ## 2.0.1
 
 ### Fixes
