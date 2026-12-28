@@ -32,7 +32,7 @@ intentional check
 1. Merge changes with one or more pending intents into `main`.
 2. After the `CI` workflow succeeds on `main`, `version.yml` applies the pending intents, commits the updated `.csproj` version and `src/Community.NServiceBus.Transport.Nats/CHANGELOG.md` directly to `main`, creates the bare SemVer tag, marks `intentional-release/in-flight`, and dispatches `release.yml` at the new tag.
 3. `release.yml` claims the release, checks that the `publish-nuget` GitHub environment exists with required reviewers, and calls `build.yml` to verify the release, pack `Community.NServiceBus.Transport.Nats` (`.nupkg` and Portable PDB `.snupkg`), stage the files on a draft GitHub Release, and attest build provenance.
-4. `smoke.yml` downloads the staged files, checks their SHA-256 digests, restores and builds an isolated consumer project against the staged `.nupkg` in Release configuration, and verifies the `.snupkg` PDBs match the packaged assembly.
+4. `smoke.yml` downloads the staged files, checks their SHA-256 digests, restores and builds an isolated consumer project against the staged `.nupkg` in Release configuration, and verifies each `.snupkg` contains Portable PDBs (`BSJB` header) whose paths match an assembly in the `.nupkg`.
 5. `release.yml` pauses at the `Approve production` gate in the `publish-nuget` GitHub environment. Once a required reviewer approves the run (and approves the waiting `publish-nuget` publish job), `publish-nuget.yml` exchanges an OIDC token via `NuGet/login`, pushes `.nupkg` and `.snupkg` to NuGet.org, and waits until `v3-flatcontainer` serves the signed package with matching uncompressed entries.
 6. `release.yml` publishes the GitHub Release notes and clears `intentional-release/in-flight`.
 
@@ -49,6 +49,8 @@ The Trusted Publishing policy on nuget.org must match:
 - Workflow filename: `publish-nuget.yml` (NuGet.org verifies `job_workflow_ref`, so use `publish-nuget.yml` rather than `release.yml`)
 - Environment: `publish-nuget`
 - Package scope: allow pushing new versions of `Community.NServiceBus.Transport.Nats`
+
+Remove or replace any remaining unscoped `release.yml` Trusted Publishing policy on nuget.org so unscoped workflow runs cannot publish.
 
 In GitHub repository settings:
 
