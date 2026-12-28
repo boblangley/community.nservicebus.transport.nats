@@ -143,7 +143,7 @@ jobs:
         env:
           VERSION: ${{ needs.download.outputs.version }}
           PACKAGES: "[\"Community.NServiceBus.Transport.Nats\"]"
-          SMOKE_TFM: ""
+          SMOKE_TFM: "net10.0"
           NUGET_DOTNET_VERSION: ""
         run: |
           python3 .github/actions/intentional-release/download/smoke-nuget.py smoke \
