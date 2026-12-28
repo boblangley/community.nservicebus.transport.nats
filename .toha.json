@@ -12,7 +12,7 @@
         "deploy_target": "none",
         "hooks": [],
         "keep_staged_files": false,
-        "nuget_build_recipe": "",
+        "nuget_build_recipe": "./.github/actions/pack-nuget",
         "nuget_dotnet_version": "",
         "nuget_packages": [
           "Community.NServiceBus.Transport.Nats"
@@ -233,7 +233,7 @@
           "origin": "toha"
         },
         ".github/actions/intentional/action.yml": {
-          "blob": "d0dbb1c722dcca54c8d22fe6643a7b5124563c65",
+          "blob": "df7180a1835737b2faf31c897200ddd3b9c2863b",
           "mode": "100644",
           "origin": "toha"
         },
@@ -253,7 +253,7 @@
           "origin": "toha"
         },
         ".github/workflows/build.yml": {
-          "blob": "2191924fe713c25ea3b4df06a67c2eeee43be7c9",
+          "blob": "8e0a02bd0ad3007507b4c7fa2a0ef017e92d6cb8",
           "mode": "100644",
           "origin": "toha"
         },
@@ -280,8 +280,77 @@
       },
       "render_inputs": {
         "previous": {
-          "answers": {},
-          "exists": false
+          "answers": {
+            "after_apply": null,
+            "announce": false,
+            "approval": true,
+            "approval_environment": "publish-nuget",
+            "approval_path": "github-environment",
+            "ci_workflow": "CI",
+            "deploy_target": "none",
+            "hooks": [],
+            "keep_staged_files": false,
+            "nuget_build_recipe": "",
+            "nuget_dotnet_version": "",
+            "nuget_packages": [
+              "Community.NServiceBus.Transport.Nats"
+            ],
+            "nuget_smoke_recipe": "",
+            "nuget_smoke_tfm": "",
+            "release_model": {
+              "$schema": "https://intentional.foo/schemas/release-model/1",
+              "paths": {
+                "config": ".intentional/config.yml",
+                "intents": ".intentional/intents",
+                "model": ".intentional/release-model.json"
+              },
+              "release_groups": {
+                "fixed": [],
+                "linked": []
+              },
+              "release_units": {
+                "nats-transport": {
+                  "changelog": "src/Community.NServiceBus.Transport.Nats/CHANGELOG.md",
+                  "depends_on": [],
+                  "disposition": "managed",
+                  "ecosystems": [
+                    "msbuild"
+                  ],
+                  "path": "src/Community.NServiceBus.Transport.Nats",
+                  "projections": [
+                    {
+                      "adapter": "msbuild",
+                      "file": "Community.NServiceBus.Transport.Nats.csproj",
+                      "generic": false,
+                      "mode": "committed",
+                      "native_identity": "Community.NServiceBus.Transport.Nats",
+                      "workspace_file": "src/Community.NServiceBus.Transport.Nats/Community.NServiceBus.Transport.Nats.csproj"
+                    }
+                  ],
+                  "release_record": "required",
+                  "sources": [
+                    {
+                      "detector": "msbuild-project",
+                      "path": "src/Community.NServiceBus.Transport.Nats/Community.NServiceBus.Transport.Nats.csproj"
+                    }
+                  ],
+                  "tags": {
+                    "primary": {
+                      "role": "primary",
+                      "tag_after": [],
+                      "template": "{version}"
+                    }
+                  }
+                }
+              },
+              "workspace_tags": {}
+            },
+            "requires_pull_requests": false,
+            "targets": [
+              "nuget"
+            ]
+          },
+          "exists": true
         },
         "projection": 2
       },

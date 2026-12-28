@@ -95,14 +95,15 @@ jobs:
           NUGET_DOTNET_VERSION: "10.0"
           SETUP_DOTNET_VERSION: ${{ steps.setup-nuget-dotnet.outputs.dotnet-version }}
         run: python3 .github/actions/intentional-release/builds/nuget.py check-sdk "$NUGET_DOTNET_VERSION" "$PWD" "$RUNNER_TEMP/dotnet-sdk"
+      - name: Create the NuGet build output directory
+        if: contains(fromJSON(env.TARGETS), 'nuget')
+        run: mkdir -- "$RUNNER_TEMP/nuget-build"
       - name: Pack the NuGet packages
         if: contains(fromJSON(env.TARGETS), 'nuget')
-        env:
-          UNIT: "nats-transport"
-          PACKAGES: "[\"Community.NServiceBus.Transport.Nats\"]"
-        run: |
-          python3 .github/actions/intentional-release/builds/nuget.py pack-default \
-            "$UNIT" "$PACKAGES" .intentional/release-model.json "$RUNNER_TEMP/nuget-build"
+        uses: "./.github/actions/pack-nuget"
+        with:
+          version: ${{ fromJSON(steps.describe.outputs.versions)['nats-transport'] }}
+          output-directory: ${{ runner.temp }}/nuget-build
       - name: Validate and stage the NuGet packages
         if: contains(fromJSON(env.TARGETS), 'nuget')
         env:
