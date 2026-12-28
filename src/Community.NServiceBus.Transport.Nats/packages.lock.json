@@ -52,9 +52,9 @@
       },
       "NServiceBus": {
         "type": "Direct",
-        "requested": "[10.2.7, )",
-        "resolved": "10.2.7",
-        "contentHash": "YraM02l3cmosrBA9Gcc9tyH+V5bKbLnX+zxky1we/p8aE5zi1NE3HWT+yDlwHD7w7F+q4VDoIEvzwD66mL2o3A==",
+        "requested": "[10.2.11, )",
+        "resolved": "10.2.11",
+        "contentHash": "v1DpYDyoJU2TTBaxXLz7mn7IujAY1qvyllHqb48Mgxh9tqQ7RzrXsl7oOZ87vAM+CBkiuXoksISoylrW9naGwg==",
         "dependencies": {
           "Microsoft.Extensions.Hosting": "10.0.9",
           "NServiceBus.MessageInterfaces": "[1.0.0, 2.0.0)",
