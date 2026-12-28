@@ -14,19 +14,19 @@
       },
       "NServiceBus.AcceptanceTests.Sources": {
         "type": "Direct",
-        "requested": "[10.0.0, )",
-        "resolved": "10.0.0",
-        "contentHash": "bBMIlmdXSvow9wbyxSmh2zFSE18ZLBW4jolK0IP8AYsPJVKCPsrxXxEraSaYMtYYpfruS+e84CxC5nZdvI/tuA==",
+        "requested": "[10.2.11, )",
+        "resolved": "10.2.11",
+        "contentHash": "Sdu5i5TFD+4cTBB8n99zYHHfysUBARD+zEYxG4nz6/O+3Ku700WZMIjShgEsvpnnOE3zqQGCgmuQf+Y0Iri8Xw==",
         "dependencies": {
-          "NServiceBus": "[10.0.0, 11.0.0)",
-          "NServiceBus.AcceptanceTesting": "[10.0.0, 11.0.0)"
+          "NServiceBus": "[10.2.11, 11.0.0)",
+          "NServiceBus.AcceptanceTesting": "[10.2.11, 11.0.0)"
         }
       },
       "NUnit": {
         "type": "Direct",
-        "requested": "[4.4.0, )",
-        "resolved": "4.4.0",
-        "contentHash": "7IWJcT9xWNhG9dEGdgAWdH6maCE0eVbeVnizvXACKbAyxbjoJ9+WaEb8qsCTJi3hsb18AJBtoqvWa3G7YYUQfw=="
+        "requested": "[4.6.1, )",
+        "resolved": "4.6.1",
+        "contentHash": "xS4+YaBFUv1r8bcAbjitSfYaRZGfMwUiMdiaRziBXZpKgVxKDSHhjUn0mV5mObHGZRZq6eNa+WFWr3g8grj66A=="
       },
       "NUnit.Analyzers": {
         "type": "Direct",
@@ -511,8 +511,8 @@
       },
       "NServiceBus": {
         "type": "Transitive",
-        "resolved": "10.2.7",
-        "contentHash": "YraM02l3cmosrBA9Gcc9tyH+V5bKbLnX+zxky1we/p8aE5zi1NE3HWT+yDlwHD7w7F+q4VDoIEvzwD66mL2o3A==",
+        "resolved": "10.2.11",
+        "contentHash": "v1DpYDyoJU2TTBaxXLz7mn7IujAY1qvyllHqb48Mgxh9tqQ7RzrXsl7oOZ87vAM+CBkiuXoksISoylrW9naGwg==",
         "dependencies": {
           "Microsoft.Extensions.Hosting": "10.0.9",
           "NServiceBus.MessageInterfaces": "[1.0.0, 2.0.0)",
@@ -521,11 +521,11 @@
       },
       "NServiceBus.AcceptanceTesting": {
         "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "xm6Qa4ShLUSkykCs2pDTrIc8PJreaxrxcnSmw9Egxfm+bHm21+zzef7WqN5NVZ0LzM+154Fcr5RPKu89/MqH3Q==",
+        "resolved": "10.2.11",
+        "contentHash": "omR6iaPkIUvu9cCRx9K+2XUTIpaPbgu9Z8wwP9P/lrnm9cV944iVuUrvR9DKrRIxj5v98jO4A7GDOOYye+aaww==",
         "dependencies": {
-          "NServiceBus": "[10.0.0, 11.0.0)",
-          "NUnit": "[4.4.0, 5.0.0)"
+          "NServiceBus": "[10.2.11, 11.0.0)",
+          "NUnit": "[4.6.1, 5.0.0)"
         }
       },
       "NServiceBus.MessageInterfaces": {
@@ -549,7 +549,7 @@
           "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.9, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.9, )",
           "NATS.Net": "[2.8.2, )",
-          "NServiceBus": "[10.2.7, )"
+          "NServiceBus": "[10.2.11, )"
         }
       }
     }
