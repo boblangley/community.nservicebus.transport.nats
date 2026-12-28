@@ -6,6 +6,14 @@
   ],
   "packageRules": [
     {
+      "description": "Keep the dev container runtime on .NET 10 for the test projects.",
+      "matchManagers": ["dockerfile"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mcr.microsoft.com/dotnet/aspnet"],
+      "matchFileNames": [".devcontainer/Dockerfile"],
+      "allowedVersions": "/^10\\./"
+    },
+    {
       "description": "Keep NUnit within the range supported by the NServiceBus integration test packages.",
       "matchManagers": ["nuget"],
       "matchPackageNames": ["NUnit"],
