@@ -11,7 +11,7 @@ Open the repository in its dev container, which brings the .NET SDK, a NATS serv
 Without the dev container, install the .NET SDK that [global.json](global.json) names, the .NET 10 runtime for the test projects, Docker, [Intentional](https://github.com/wyrd-company/intentional-cli), and the command-line tools in [.config/requirements-tools.txt](.config/requirements-tools.txt):
 
 ```sh
-npm install --global @wyrd-company/intentional@0.6.7
+npm install --global @wyrd-company/intentional@0.6.8
 python3 -m venv .venv
 .venv/bin/pip install --require-hashes -r .config/requirements-tools.txt
 source .venv/bin/activate
