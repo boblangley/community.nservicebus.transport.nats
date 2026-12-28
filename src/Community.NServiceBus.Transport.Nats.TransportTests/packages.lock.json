@@ -14,11 +14,11 @@
       },
       "NServiceBus.TransportTests.Sources": {
         "type": "Direct",
-        "requested": "[10.2.4, )",
-        "resolved": "10.2.4",
-        "contentHash": "z9Iei3rqAk5sIcTwWQtmUaGZPa6mYfAYG0kb+q6DHd4kbZV7FsNX/L2TttvFipqXadwVzwQu7TvRvPd1q1nS6w==",
+        "requested": "[10.2.11, )",
+        "resolved": "10.2.11",
+        "contentHash": "21VuAQ5DsVmCW3X7/PpiTLexkk1tfIcERtp6mq8K2ZRujmkkH5xMF+J+bd+aZSQy1ZjQVBFw5sv7QzhglUx3TA==",
         "dependencies": {
-          "NServiceBus": "[10.2.4, 11.0.0)",
+          "NServiceBus": "[10.2.11, 11.0.0)",
           "NUnit": "[4.6.1, 5.0.0)"
         }
       },
