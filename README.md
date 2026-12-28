@@ -21,6 +21,8 @@ This is a community-maintained transport implementation that enables NServiceBus
 
 The tests default to `nats://localhost:4222`. You can override this using the `NATS_CONNECTION_STRING` environment variable.
 
+The transport tests use the NATS HTTP monitoring endpoint to check connection cleanup. It defaults to port 8222 on the NATS host. Set `NATS_MONITOR_URL` if the monitoring endpoint uses a different address.
+
 ### Start NATS with JetStream
 
 ```bash

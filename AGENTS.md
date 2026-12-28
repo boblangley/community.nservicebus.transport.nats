@@ -52,7 +52,7 @@ Endpoint streams use Sources (server-side message copying) to receive events and
 
 ```bash
 # Start NATS (devcontainer has this pre-configured)
-docker run -d --name nats -p 4222:4222 nats:2.15.2-alpine --jetstream
+docker run -d --name nats -p 4222:4222 -p 8222:8222 nats:2.15.2-alpine --jetstream -m 8222
 
 # Run tests
 dotnet test src/Community.NServiceBus.Transport.Nats.TransportTests
