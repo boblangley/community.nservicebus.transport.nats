@@ -35,7 +35,7 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405" PrivateAssets="All" />
     <PackageReference Include="NServiceBus" Version="10.2.11" />
-    <PackageReference Include="NATS.Net" Version="2.8.2" />
+    <PackageReference Include="NATS.Net" Version="3.4.1" />
   </ItemGroup>
 
   <ItemGroup>
