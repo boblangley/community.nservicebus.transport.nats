@@ -4,6 +4,7 @@
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -28,6 +29,19 @@ def nuget_cache_dir() -> pathlib.Path:
     env_dir = os.environ.get("NUGET_PACKAGES")
     if env_dir:
         return pathlib.Path(env_dir)
+    try:
+        out = subprocess.check_output(
+            ["dotnet", "nuget", "locals", "global-packages", "--list"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+        for line in out.splitlines():
+            if "global-packages:" in line:
+                path_str = line.split("global-packages:", 1)[1].strip()
+                if path_str:
+                    return pathlib.Path(path_str)
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        pass
     return pathlib.Path.home() / ".nuget" / "packages"
 
 
