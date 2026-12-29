@@ -22,6 +22,13 @@
         "src/Community.NServiceBus.Transport.Nats.TransportTests/Community.NServiceBus.Transport.Nats.TransportTests.csproj"
       ],
       "allowedVersions": "[4.6.1,5.0.0)"
+    },
+    {
+      "description": "NServiceBus releases its core and test-source packages at the same version, so update them in one PR to keep them from drifting apart. The explicit Monday schedule matches the inherited patch batch, so a group mixing minor and patch updates follows one schedule.",
+      "matchManagers": ["nuget"],
+      "matchPackageNames": ["NServiceBus", "NServiceBus.*"],
+      "groupName": "NServiceBus",
+      "schedule": ["* * * * 1"]
     }
   ],
   "customManagers": [
